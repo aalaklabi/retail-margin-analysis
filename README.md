@@ -1,12 +1,14 @@
 # Commercial and Sales Performance
 
+See how discounts and product costs change gross profit across online and store sales.
+
+![Power BI dashboard showing 2025 Contoso sales, discounts, and gross margin](assets/dashboard.jpg)
+
 **Retail analytics · Power BI, DAX, Power Query, Excel · 2025**
 
-How much of list-price sales remains as gross profit after discounts and cost? This report follows sales, orders, and margin across online and physical channels in SQLBI’s generated Contoso sample.
+The report follows sales, orders, and margin in SQLBI’s generated Contoso sample.
 
 [Website case study](https://aalaklabi.com/en/work/sales-and-orders/) · [Interactive dashboard](https://aalaklabi.com/dashboards/sales-and-orders/?lang=en)
-
-![Overview of the published Contoso sales dashboard](assets/dashboard.jpg)
 
 ## Results and KPI definitions
 
