@@ -5,8 +5,24 @@ import csv
 import json
 from collections import defaultdict
 from decimal import Decimal, ROUND_HALF_UP
+from hashlib import sha256
 from pathlib import Path
 
+
+INPUT_SHA256 = {
+    "sales.csv": "c258b1c6b2aafe4ec0aad8eb7320bf976a21e660a6a85dc37c0f99e2b2cc5eda",
+    "store.csv": "8e1efb4dcd03f89487550ae74f8d20367b42c10adfea3ff7102b56b2b37e9af9",
+    "product.csv": "442bd9804dee0f41d6d0a5eeac197bf8c3d2ece6a16d3a7e0414e574994010da",
+}
+
+
+def verify_inputs(folder):
+    for filename, expected in INPUT_SHA256.items():
+        path = folder / filename
+        if not path.is_file():
+            raise SystemExit(f"Missing source file: {filename}. See DATA.md.")
+        if sha256(path.read_bytes()).hexdigest() != expected:
+            raise SystemExit(f"Source checksum mismatch: {filename}. Use the revision in DATA.md.")
 
 def read_csv(folder, name):
     with (folder / name).open(encoding="utf-8-sig", newline="") as file:
@@ -52,6 +68,7 @@ def main():
     cli.add_argument("input", type=Path, help="Folder with the three Contoso CSV inputs")
     cli.add_argument("--export", type=Path, help="Optional month-by-channel CSV")
     args = cli.parse_args()
+    verify_inputs(args.input)
     monthly, orders, lines = summarize(args.input)
     if (orders, lines, len(monthly)) != (15709, 37708, 24):
         raise SystemExit(f"Unexpected release coverage: {orders=} {lines=} groups={len(monthly)}")

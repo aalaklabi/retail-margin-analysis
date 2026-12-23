@@ -9,6 +9,8 @@
 
 The export rounds monetary figures to two decimals per group. Recompute overall totals from the lines for a single rounding step. The script checks line-key uniqueness and source coverage, and stops if required FX or dimensions are missing. It excludes customer attributes.
 
+The reproduction command verifies the SHA-256 of each input before processing the data.
+
 | Verified input | SHA-256 |
 | --- | --- |
 | sales.csv | c258b1c6b2aafe4ec0aad8eb7320bf976a21e660a6a85dc37c0f99e2b2cc5eda |

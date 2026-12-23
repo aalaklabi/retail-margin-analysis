@@ -1,0 +1,45 @@
+name: Verify analysis
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Reproduce Contoso and compare the published monthly export
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/contoso.7z"
+          source_dir="$RUNNER_TEMP/contoso"
+          curl --fail --location --silent --show-error --retry 3 --max-time 180 \
+            'https://github.com/sql-bi/Contoso-Data-Generator-V2-Data/releases/download/ready-to-use-data/csv-100k.7z' \
+            --output "$archive"
+          mkdir -p "$source_dir"
+          7z x -y "$archive" "-o$source_dir" >/dev/null
+          sales_file=$(find "$source_dir" -type f -iname sales.csv -print -quit)
+          test -n "$sales_file"
+          data_dir=$(dirname "$sales_file")
+          python reproduce.py "$data_dir" --export "$RUNNER_TEMP/reproduced-monthly.csv"
+          cmp data/sales-by-month-and-channel.csv "$RUNNER_TEMP/reproduced-monthly.csv"
+          python analyze.py
+          printf '%s\n' "$data_dir" > "$RUNNER_TEMP/contoso-directory.txt"
+      - name: Reject a modified sales file
+        shell: bash
+        run: |
+          data_dir=$(cat "$RUNNER_TEMP/contoso-directory.txt")
+          printf '\n' >> "$data_dir/sales.csv"
+          if python reproduce.py "$data_dir" > "$RUNNER_TEMP/rejected.txt" 2>&1; then
+            echo "::error::Modified source was accepted"
+            exit 1
+          fi
+          grep -F 'Source checksum mismatch: sales.csv' "$RUNNER_TEMP/rejected.txt"
